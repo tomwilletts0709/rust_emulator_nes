@@ -19,6 +19,35 @@ impl Bus {
 
 impl Mem for Bus {
     fn mem_read(&self, addr: u16) -> u8 {
-        match addr {}
+        match addr {
+            RAM..=RAM_MIRRORS_END => {
+                let mirror_down_addr = addr & 0b00000111_11111111;
+                self.cpu_vram[mirror_down_addr as usize]
+            }
+            PPU_REGISTERS..=PPU_REGISTERS_MIRRORS_END => {
+                let _mirror_down_addr = addr & 0b00010111_00001111;
+                todo!("PPU is not supported yet")
+            }
+            _ => {
+                println!("ignoring mem access at {}", addr);
+                0
+            }
+        }
+    }
+
+    fn mem_write(&self, addr: u16, data: u16) {
+        match addr {
+            RAM..=RAM_MIRRORS_END => {
+                let mirror_down_addr = addr & 0b111111111;
+                self.cpu_vram[mirrow_down_addr as usze] = data;
+            }
+            PPU_REGISTERS..=PPU_REGISTERS_MIRRORS_END => {
+                let _mirror_down_addr = addr & 0b00100000_00000111;
+                todo!("PPU is not support yet")
+            }
+            _ => {
+                println!("ignorig mem access at {}", addr);
+            }
+        }
     }
 }
