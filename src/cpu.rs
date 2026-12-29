@@ -155,24 +155,41 @@ impl CPU {
         self.register_x = data;
         self.update_zero_and_negative_flags(self.register_x);
 }
+    fn lda(&mut self, mode: &AddressingMode) {
+        let addr = self.get_operand_address(mode);
+        let value = self.mem_read(addr);
+        self.set_register_a(value);
+}
+    fn sta(&mut self, mode: &AddressingMode) {
+        let addr = self.get_operand_address(mode);
+        self.mem_read(addr, self.register_a);
+    }
 
-        
-
+    fn set_register_a(&mut self, value: u8) {
+        self.set_register_a = value;
+        self.update_zero_and_negative_flags(self.register_a);
+    }
+    
+    fn and(&mut self, mode: &AddressingMode) {
+        let addr = self.get_operand_address(mode);
+        let data = self.mem_read(addr);
+        self.set_register_a(data & self.register_a);
+    }
 
 
 #[cfg(test)]
 mod test {
-        use super::*;
+    use super::*;
 
+    #[test]
+    fn test_0xa9_lda_immediate_load_data() {
+            let mut cpu = CPU::new();
 
-        #[test]
-        fn test_0xa9_lda_immediate_load_data() {
-            let mut cpu = CPU::new()
+            cpu.load_and_run(vec![0xa9, 0x05, 0x00]);
 
-            cpu.load_and_run(vec![0xa9, 0x05, 0x00])
-
-            assert_eq!(cpu.register_a, 5)
-            assert!(cpu.status.bits() & 0b0000_0100 == 0b00);
+            assert_eq!(cpu.register_a, 5);
+            assert!(cpu.status.bits() & 0b0000_0010 == 0b00);
             assert!(cpu.status.bits() & 0b1000_0000 == 0);
         }
-    }
+
+}
